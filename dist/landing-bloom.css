@@ -1,0 +1,81 @@
+/* Original full-screen sticker entrance; the book view alone is replaced. */
+body.landingMode{background:#f4f5f2;overflow:hidden;overscroll-behavior:none}
+#landing{height:calc(100dvh - 86px)}
+#landing{--bloom:0;--exit:0}
+
+.lb-pile{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none;--u:1140px}
+
+/* 每个 slot 正好是贴纸可见区域（去掉透明留白），宽度 = --wu × --u，
+   位置以可见区中心为准；图片按留白比例向外偏移。 */
+.lb-slot{position:absolute;width:calc(var(--wu)*var(--u));aspect-ratio:var(--ar);
+  --_x:calc(var(--px) + (var(--ex) - var(--px))*var(--bloom));
+  --_y:calc(var(--py) + (var(--ey) - var(--py))*var(--bloom));
+  --_r:calc(var(--pr) + (var(--er) - var(--pr))*var(--bloom));
+  left:calc((var(--_x) + (var(--gx) - var(--_x))*var(--exit))*1%);
+  top:calc((var(--_y) + (var(--gy) - var(--_y))*var(--exit))*1%);
+  transform:translate(-50%,-50%)
+    rotate(calc((var(--_r) + (var(--gr) - var(--_r))*var(--exit))*1deg))
+    scale(calc(1 - .38*var(--bloom) - .22*var(--exit)));
+  z-index:var(--z);pointer-events:auto}
+
+.lb-sticker{position:absolute;display:block;max-width:none;height:auto;
+  width:calc(100%/var(--bw));
+  left:calc(-100%*var(--bx)/var(--bw));
+  top:calc(-100%*var(--by)/var(--bh));
+  pointer-events:none;-webkit-user-drag:none;user-select:none;
+  filter:drop-shadow(0 8px 14px rgba(30,20,10,.26));
+  transform-origin:calc((var(--bx) + var(--bw)/2)*100%) calc((var(--by) + var(--bh)/2)*100%);
+  transition:transform .3s cubic-bezier(.22,.7,.3,1),filter .3s}
+
+.lb-slot:hover{z-index:60}
+.lb-slot:hover .lb-sticker{transform:scale(1.07) translateY(-2%);
+  filter:drop-shadow(0 20px 30px rgba(30,20,10,.36))}
+
+.lb-pile.moving .lb-slot{transition:left 1s cubic-bezier(.4,0,.2,1),
+  top 1s cubic-bezier(.4,0,.2,1),transform 1s cubic-bezier(.4,0,.2,1)}
+.lb-pile.moving .lb-slot,.lb-pile.moving .lb-title{pointer-events:none}
+
+
+/* 「Scroll to open」做成一张小纸签，压在贴纸上也清楚 */
+.lb-hint{position:absolute;left:50%;bottom:3.2vh;margin:0;z-index:40;pointer-events:none;
+  transform:translateX(-50%) rotate(-3deg);white-space:nowrap;text-align:center;
+  padding:7px 16px 5px;background:#fffdf8;border-radius:3px;
+  box-shadow:0 6px 16px rgba(30,20,10,.22),0 1px 2px rgba(30,20,10,.18);
+  font:700 15px var(--notes);color:#8d7662;
+  opacity:calc(1 - var(--bloom)*3);transition:opacity .25s}
+.lb-pile.departing .lb-hint{opacity:0}
+.lb-hint:after{content:'↓';display:block;margin-top:1px;font-size:16px;line-height:1}
+
+.lb-title{position:absolute;left:50%;top:50%;z-index:50;margin:0;padding:18px 14px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  border:0;background:none;cursor:pointer;color:inherit;font:inherit;
+  pointer-events:none;outline-offset:6px;
+  opacity:var(--bloom);
+  transform:translate(-50%,-50%) scale(calc(.86 + .14*var(--bloom)))}
+.lb-pile.lb-done .lb-title{pointer-events:auto;
+  animation:lb-breathe 2.8s ease-in-out infinite alternate}
+
+/* 主标题：竖排「東京の旅」；副标题：Tokyo & Beyond */
+.lb-title-jp{writing-mode:vertical-rl;margin:0 0 4px;
+  font:400 clamp(40px,min(3.8vw,6.6vh),60px)/1.12 var(--title);
+  letter-spacing:.1em;color:#111}
+.lb-title-en{margin:0;display:flex;align-items:flex-end;
+  /* Retain the former two-line footprint, with the single subtitle at its lower edge. */
+  min-height:calc(clamp(20px,1.7vw,26px)*1.35 + 31.5px);
+  font:400 clamp(16px,1.4vw,20px)/1.25 var(--body);letter-spacing:.01em;
+  color:var(--ink,#30352e)}
+
+@keyframes lb-breathe{from{transform:translate(-50%,-50%) scale(1)}
+  to{transform:translate(-50%,-50%) scale(1.035)}}
+
+
+.lb-pile.departing .lb-title{animation:none;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.9);transition:opacity .4s,transform .65s}
+.masthead{transition:background-color .35s}
+body.landingMode .masthead{background:transparent;pointer-events:none}
+body.landingMode .masthead nav{pointer-events:auto}
+body.landingMode .masthead .brand{opacity:0;visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  #landing{--bloom:1!important}
+  .lb-slot,.lb-title,.lb-sticker{transition:none!important}
+  .lb-pile.lb-done .lb-title{animation:none}
+}

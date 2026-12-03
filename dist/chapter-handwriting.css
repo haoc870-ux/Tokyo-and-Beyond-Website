@@ -1,0 +1,43 @@
+/* Chapter handwriting uses the real Regular face; the entrance and wall keep Bold. */
+@font-face {
+  font-family: 'HanziPen TC';
+  src: url('fonts/HanziPenTC-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+#article-view { --chapter-handwriting-size: 22px; }
+
+#article-view :is(.edgeNote, .pa-next, .pa-bridge, .pa-hint, .pa-wait,
+  .pa-notes h3, .pa-notes li, .storyPause p, .cp-note, .si-note,
+  .visitNotes h3, .visitNotes p, .pa-nb-text textarea, .pa-nb-hint, .pa-clear) {
+  font-weight: 400;
+  font-size: var(--chapter-handwriting-size);
+}
+
+/* Keep the established paper width, with room for the common handwriting size. */
+#article-view .edgeNote { padding-inline: 9px; }
+#article-view .cp-note-line {
+  font-weight: 400 !important;
+  font-size: var(--chapter-handwriting-size) !important;
+}
+
+/* Let photo-backed notes establish enough height for their common text size. */
+#article-view :is(.pa-close-3, .pa-dusk) .pa-media { display: grid; }
+#article-view :is(.pa-close-3, .pa-dusk) .pa-media > img:first-child {
+  grid-area: 1 / 1;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+#article-view .pa-notes-over {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  left: auto;
+  top: auto;
+  width: auto;
+  margin: 6% 22% 6% 4%;
+}
+#article-view .pa-close-3 .pa-notes-over { margin: 4% 6% 6% 4%; }

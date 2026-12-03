@@ -1,0 +1,161 @@
+/* Chapter 1 as one long page: intro + postcard-edge navigation + the four places */
+.chapterStory{position:relative}
+/* intro */
+.storyIntro{position:relative;min-height:calc(100svh - 70px);padding:70px 13.5vw 50px;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,26vw);column-gap:4vw;align-items:center}
+.si-text{max-width:640px;justify-self:center}
+.si-text h2{font:300 clamp(36px,min(4.6vw,8vh),68px)/1.04 var(--body);text-transform:uppercase;letter-spacing:-.015em;margin:0 0 clamp(18px,3.4vh,34px)}
+.si-text p{font:400 16px/1.75 var(--body);color:#242623;margin:0 0 1em}
+.si-text .si-note{font:700 clamp(22px,2vw,28px)/1.3 var(--notes);color:#1f211f;margin:clamp(20px,4vh,40px) 0 0}
+.si-title{position:relative;height:min(68vh,620px);align-self:center}
+.si-ghost{position:absolute;right:30%;top:0;writing-mode:vertical-rl;transform:rotate(180deg);font:400 clamp(70px,min(8.4vw,13vh),130px)/.95 var(--title);letter-spacing:-.05em;color:#e8edf0;text-transform:uppercase;white-space:nowrap}
+.si-jp{position:absolute;right:6%;top:4%;writing-mode:vertical-rl;font:300 clamp(30px,3.3vw,50px)/1.75 var(--title);letter-spacing:.18em;color:#1f211f;white-space:nowrap}
+
+/* postcard edges (fixed, left) */
+.pc-nav{position:fixed;left:0;top:clamp(104px,15vh,160px);z-index:40;width:0;height:0;--w:300px;--h:184px;--peek:58px;--step:min(116px,14.5vh)}
+.pc-tab{position:absolute;left:calc(var(--peek) - var(--w));top:calc(var(--i) * var(--step));width:var(--w);height:var(--h);box-sizing:border-box;padding:7px 46px 7px 7px;background:#f3efdc;border-radius:2px;display:block;text-decoration:none;color:#26261f;
+  box-shadow:0 6px 16px #2a22182b,0 1px 3px #2a221838;transform-origin:100% 50%;transform:rotate(var(--r,0deg)) translateX(var(--tx,0px));z-index:calc(1 + var(--i));transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.pc-tab:nth-child(1){--r:-4.5deg}.pc-tab:nth-child(2){--r:2.5deg}.pc-tab:nth-child(3){--r:-2.5deg}.pc-tab:nth-child(4){--r:3.5deg}
+.pc-tab img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pc-jp{position:absolute;right:13px;top:26px;writing-mode:vertical-rl;font:400 15px/1.15 var(--title);letter-spacing:.12em;white-space:nowrap}
+.pc-no{position:absolute;right:13px;top:8px;font:400 10px/1 var(--title);letter-spacing:.08em;color:#6f6e63}
+.pc-tab:hover,.pc-tab:focus-visible{--tx:14px;box-shadow:0 10px 22px #2a222138,0 2px 5px #2a221840;outline:none}
+.pc-tab.is-active{--tx:34px;box-shadow:0 12px 26px #2a222145,0 2px 6px #2a221845}
+.pc-tab.is-active .pc-no{color:var(--ac,#b3341f)}
+.edgeNote.previous{z-index:45}
+
+/* the opening postcard is pulled out of its tab */
+.pa-open .pa-card{transform:translate(-24vw,4vh) rotate(-6deg);opacity:0;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .6s ease}
+.pa-open .pa-card.is-drawn{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.pa-open .pa-card{transition:none;transform:none;opacity:1}.pc-tab{transition:none}}
+@media (max-width:900px){.pc-nav{display:none}.storyIntro{grid-template-columns:1fr;padding:60px 6vw}.si-title{display:none}}
+.pc-tab.is-active{--tx:22px}
+.pa-open .titleRail{left:-7vw}
+
+/* big vertical title: Source Sans Semibold, reads top-to-bottom, Japanese beside it (not on top of it) */
+.si-title{display:flex;flex-direction:row;justify-content:flex-end;align-items:flex-start;column-gap:clamp(18px,3vw,48px);height:auto;align-self:center}
+.si-ghost,.si-jp{position:static}
+.si-ghost{transform:none;writing-mode:vertical-rl;font:600 clamp(64px,min(7.6vw,12vh),118px)/1 var(--body);letter-spacing:-.01em;color:#e8edf0;text-transform:uppercase;white-space:nowrap}
+.si-jp{padding-top:.4em}
+
+/* Back to the book: bottom right */
+
+/* more air between the postcard edges and the titles */
+.pa-open-pin{padding-left:3vw}
+.pa-open .titleRail{left:-5vw}
+
+/* chapter-opening title: Japanese laid over the English, centred on the seam between its two columns */
+.storyIntro{grid-template-columns:minmax(0,1fr) auto}
+.si-title{--gs:clamp(64px,min(8.2vw,13vh),128px);position:relative;display:block;height:auto;width:auto;justify-self:center;align-self:center;margin-right:2vw}
+.si-ghost{position:static;display:block;writing-mode:vertical-rl;transform:none;font:600 var(--gs)/.8 var(--body);letter-spacing:-.01em;color:#e8edf0;text-transform:uppercase;white-space:nowrap}
+.si-jp{position:absolute;left:50%;top:0;right:auto;transform:translateX(-50%);padding:0;z-index:2;writing-mode:vertical-rl;font:400 calc(var(--gs) * .46)/1.75 var(--title);letter-spacing:.14em;color:#1f211f;white-space:nowrap}
+
+/* place openings: Japanese title top-left, English title bottom-left, both clear of the postcard edges */
+.pa-open-pin{padding-left:6vw}
+.pa-open .pa-open-words,.pa-open-0 .pa-open-words,.pa-open-1 .pa-open-words,.pa-open-2 .pa-open-words,.pa-open-3 .pa-open-words{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;padding:6px 0 8px}
+.pa-open .titleRail{position:static;left:auto;top:auto;width:auto}
+.si-title{--gs:clamp(80px,min(9.6vw,15vh),146px)}
+.si-jp{font-size:calc(var(--gs) * .4)}
+
+/* ── every place uses the same scrolling walk; Meiji Jingu / Fuji add a dotted route + marker ── */
+.pa-wk-svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.pa-wk-under{z-index:0}.pa-wk-over{z-index:3}
+.pa-wk-path{fill:none;stroke:var(--ac);stroke-opacity:.6;stroke-width:2.4;stroke-dasharray:2 11;stroke-linecap:round}
+.pa-walk:not(.pa-static) .pa-layer{position:relative;z-index:1}
+.pa-static .pa-wk-svg{display:none}
+
+/* ── chapter title font: Zen Maru Gothic Regular (the book's heading face) ── */
+.pa-open .pa-open-words h2{font:400 clamp(28px,min(3.3vw,6vh),50px)/1.14 var(--title);letter-spacing:.005em;text-transform:uppercase;text-wrap:balance}
+.si-text h2{font:400 clamp(24px,min(2.7vw,4.6vh),40px)/1.12 var(--title);letter-spacing:0;text-transform:uppercase}
+.pa-open-pin{grid-template-columns:minmax(250px,.85fr) minmax(0,2fr)}
+
+/* ── opening: JP top-left a touch further left; EN bottom edge level with the picture ── */
+.pa-open .pa-open-words,.pa-open-0 .pa-open-words,.pa-open-1 .pa-open-words,.pa-open-2 .pa-open-words,.pa-open-3 .pa-open-words{align-self:center;height:var(--ch,auto);padding:0;margin-bottom:28px}
+.pa-open .pa-hero figcaption{height:18px;line-height:18px;margin-top:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pa-open .titleRail{margin-left:-1.4vw}
+
+/* ── chapter intro sits in the middle of the screen below the header ── */
+.storyIntro{min-height:100svh;box-sizing:border-box;padding:92px 13.5vw 36px}
+
+/* roomier walk on short screens, so long paragraphs never touch the heading */
+.pa-walk:not(.pa-static) .pa-walk-view{height:calc(100svh - 160px)}
+.pa-walk-copy{width:38%}
+.pa-walk:not(.pa-static) .pa-layers{left:43%}
+@media (max-height:780px){
+  .storyIntro{padding-top:78px;padding-bottom:14px}
+  .si-text p{line-height:1.58;margin-bottom:.7em}
+  .si-text .si-note{margin-top:16px}
+}
+
+/* ── Meiji Jingu / Fuji: the book's staggered sticker stage (no background), dotted route + marker, copy on the right ── */
+.pa-walk:not(.pa-static) .pa-layers.pa-stagemode{display:block;left:0;right:auto;top:50%;bottom:auto;width:64%;aspect-ratio:var(--ar);transform:translateY(-50%)}
+.pa-walk:not(.pa-static) .pa-stagemode .pa-layer{position:absolute;left:auto;top:auto;width:var(--w)!important;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
+.pa-walk:not(.pa-static) .pa-stagemode .pa-layer.is-on{transform:translate(-50%,-50%) rotate(0deg) scale(1.1);z-index:2}
+.pa-stagemode .pa-wk-svg{width:100%;height:100%}
+.pa-stagemode .pa-wk-path{stroke-width:2.6}
+.pa-walk-view:has(.pa-stagemode) .pa-walk-copy{left:auto;right:0;width:31%}
+.pa-walk-view:has(.pa-stagemode) .pa-hint{left:auto;right:0}
+
+/* ── centring: walk heading + content as one group; chapter intro symmetric ── */
+.pa-walk:not(.pa-static) .pa-walk-view{height:min(calc(100svh - 230px),600px)}
+.pa-walk-copy{top:50%}
+.storyIntro{padding:84px 13.5vw 84px}
+@media (max-height:780px){.storyIntro{padding-top:76px;padding-bottom:76px}}
+.pa-walk:not(.pa-static) .pa-walk-view{overflow:visible}
+.pa-walk .pa-panel-head b{font-size:clamp(30px,3vw,42px)}
+.pa-walk .pa-panel-head h3{margin:6px 0 12px}
+.pa-walk .pa-panel-body p{line-height:1.55;margin-bottom:10px}
+/* intro: header (68px) sits above; add equal space below so the content centres on the screen */
+.storyIntro,.storyIntro{min-height:calc(100svh - 68px);padding:0 13.5vw 68px}
+@media (max-height:780px){.storyIntro{padding-top:0;padding-bottom:68px}}
+.pa-walk:not(.pa-static) .pa-walk-view:has(.pa-stagemode){height:min(calc(100svh - 280px),440px)}
+
+/* ── chapter opening: the index cards lie as a 2×2 stack over the text area, then return to the index ── */
+.dealing .si-text{opacity:0;transition:none}
+.si-text{transition:opacity .9s ease}
+.dealing .pc-tab{will-change:transform}
+
+/* a quiet page between the chapter introduction and the first place */
+.storyPause{min-height:62svh;display:grid;place-items:center;padding:0 13.5vw;box-sizing:border-box}
+.storyPause p{margin:0;font:700 clamp(22px,2.3vw,34px)/1.3 var(--notes);color:#1f211f;text-align:center}
+
+/* 走路段标题：四个地点位置一致（与明治神宫/富士山同位） */
+.pa-walk-pin{justify-content:center;padding:0}
+/* heading hangs at the top; the four pictures + text are centred on the screen */
+.pa-walk .sectionHeading{position:absolute;top:84px;left:0;margin:0}
+/* 地点内小标题：英文与日文同字号 */
+.chapterPage .sectionHeading h3{font-size:clamp(16px,1.5vw,20px);line-height:1.4}
+/* 首页书名：竖排日语在英文标题正上方 */
+.landing-copy .landing-jp{writing-mode:vertical-rl;display:block;margin:0 0 clamp(14px,2.4vh,26px) -.04em;font:400 clamp(34px,min(3.8vw,7vh),54px)/1.12 var(--title);letter-spacing:.04em;color:#111}
+
+.pa-walk:not(.pa-static) .pa-walk-view,.pa-walk:not(.pa-static) .pa-walk-view:has(.pa-stagemode){height:min(calc(100svh - 230px),600px)}
+.pa-walk-copy>*{align-self:center}
+
+/* ── 第一章四个地点的走路段：四张贴纸从上到下排成一列，左右错位、上下轻微叠压，
+      一直铺到屏幕右缘，上、右、下都可以被屏幕裁掉；每个地点错位方向不同（placeCollages）。
+      文字在左；贴纸保持原色，正在读的那张轻微放大、转正一点、浮到最上层。
+      贴纸 slot = 贴纸可见区域（图片四周透明留白已扣除），图片按留白比例向外偏移。
+      贴纸列是 .pa-walk-pin 的直接子元素：高度 = 一屏，右边用 --edge 延伸到屏幕边缘。 ── */
+.pa-walk:not(.pa-static) .pa-layers.pa-collage{position:absolute;display:block;z-index:0;
+  left:44%;right:calc(-1 * var(--edge,0px));top:0;bottom:0;width:auto;aspect-ratio:auto;transform:none;
+  container-type:size;overflow-x:clip;overflow-y:visible;pointer-events:none}
+.pa-walk:not(.pa-static) .pa-collage-box{position:absolute;inset:0}
+.pa-walk:not(.pa-static) .pa-collage .pa-layer{position:absolute;display:block;
+  left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:min(calc(var(--w)*.92cqh),66.24cqw)!important;aspect-ratio:var(--ar);
+  height:auto;max-width:none;max-height:none;min-height:0;opacity:1;filter:none;z-index:var(--z);
+  transform:translate(-50%,-50%) rotate(var(--r));transform-origin:50% 50%;
+  transition:transform .65s cubic-bezier(.3,.7,.2,1)}
+.pa-collage .pa-layer img{position:absolute;display:block;max-width:none;max-height:none;height:auto;
+  width:calc(100%/var(--bw));left:calc(-100%*var(--bx)/var(--bw));top:calc(-100%*var(--by)/var(--bh));
+  -webkit-user-drag:none;user-select:none;
+  filter:drop-shadow(0 8px 12px rgba(70,30,20,.12));
+  transition:filter .6s ease}
+.pa-walk:not(.pa-static) .pa-collage .pa-layer.is-on{z-index:10;opacity:1;filter:none;
+  transform:translate(-50%,-50%) rotate(calc(var(--r)*.35)) scale(1.06)}
+.pa-collage .pa-layer.is-on img{filter:drop-shadow(0 18px 22px rgba(70,30,20,.26))}
+/* 最下面那张会伸出这一段的底部：留出空白，滚走时不压到下一段 */
+.pa-walk:not(.pa-static){margin-bottom:12vh}
+/* 减少动态效果时：四张原色贴纸并排 */
+.pa-static .pa-layers.pa-collage{position:static;display:block;margin-bottom:24px}
+.pa-static .pa-collage-box{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:center}
+.pa-static .pa-collage .pa-layer{position:relative;left:auto;top:auto;width:92%!important;justify-self:center;aspect-ratio:var(--ar);
+  opacity:1;filter:none;transform:none}

@@ -1,0 +1,109 @@
+/* Section headings in chapters 2, 4 and 5 share the "Reading the Details" style:
+   Zen Maru Japanese label in the chapter colour, large light uppercase English below. */
+
+/* 2 — seasons: the pale season mark stays; the title now carries its Japanese label */
+.cp-season-text .sectionHeading{margin:0 0 .9em}
+.cp-season-text .sectionHeading h2{text-wrap:balance}
+
+/* 4 — motif cards: heading first, then the detail photograph and its meaning */
+.cp-cards{width:clamp(280px,25vw,360px)}
+.cp-motif .sectionHeading{margin:0 0 14px}
+.cp-motif .sectionHeading h2{white-space:nowrap}
+.cp-motif img{aspect-ratio:3/2!important;object-fit:cover}
+.cp-motif > p{margin:10px 0 0}
+/* bamboo and plum share one column, so their photographs are a little shorter */
+#cp-bamboo .cp-cards{gap:22px}
+#cp-bamboo .cp-motif img{aspect-ratio:2/1!important}
+
+/* 5 — Reading the Details: scroll turns from one meaning to the next */
+.fd{padding:0;height:calc(100svh + (var(--n) - 1) * 62svh + 30svh)}
+.fd-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;align-items:center;padding:0 0 0 13.5vw;box-sizing:border-box}
+.fd-left{position:relative;z-index:2;width:min(44vw,640px)}
+.fd-left .sectionHeading{margin-bottom:clamp(16px,3vh,30px)}
+.fd-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ac)}
+.fd-list li{border-bottom:1px solid color-mix(in srgb,var(--ac) 22%,transparent)}
+.fd-list button{all:unset;font-size:clamp(26px,2.6vw,38px);box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:3.4em minmax(0,1fr);align-items:center;gap:clamp(12px,1.6vw,24px);padding:clamp(6px,1.1vh,11px) 0}
+.fd-list button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.fd-k{white-space:nowrap;font:400 clamp(26px,2.6vw,38px)/1.1 var(--title);color:var(--ac);opacity:.35;transition:opacity .45s}
+.fd-t{display:flex;flex-direction:column;opacity:.45;transition:opacity .45s}
+.fd-t b{font:600 17px/1.3 var(--body);color:#242623}
+.fd-t span{font:400 16px/1.45 var(--body);color:#3a3f39}
+.fd-list li.is-on .fd-k,.fd-list li.is-on .fd-t,.fd-list button:hover .fd-k,.fd-list button:hover .fd-t{opacity:1}
+.fd-list li.is-on button{position:relative}
+.fd-list li.is-on button::before{content:"";position:absolute;left:-18px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--ac);translate:0 -50%}
+.fd-left .cp-note-line{margin-top:clamp(14px,2.6vh,26px)!important}
+
+/* the large meaning: Zen Maru Gothic, stacked one character per line, filling the screen height
+   and trimmed a little by the right edge, as on the book page */
+.fd-big{position:absolute;inset:0;z-index:1;pointer-events:none}
+.fd-glyph{--fs:min(calc(92svh / var(--len)),44vw);position:absolute;top:50%;right:calc(var(--fs) * -.08);translate:0 -50%;display:flex;flex-direction:column;font:400 var(--fs)/1 var(--title);color:color-mix(in srgb,var(--ac) 8%,#eaedf1);user-select:none}
+.fd-glyph span{display:block;opacity:0;transform:translateY(18%);transition:opacity .55s ease,transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--j) * 70ms)}
+.fd-glyph.is-on span{opacity:1;transform:none;transition-delay:calc(120ms + var(--j) * 90ms)}
+.fd-glyph.is-past span{transform:translateY(-18%)}
+/* three-character meanings get a slightly smaller face so all three stay in view */
+.fd-glyph[style*="--len:3"]{right:calc(var(--fs) * -.06)}
+
+@media (prefers-reduced-motion:reduce){.fd-glyph span{transform:none!important;transition:opacity .2s}}
+
+/* small screens: the list reads normally and the large meaning is not pinned */
+@media (max-width:900px){
+  .fd{height:auto;padding:11vh 8vw}
+  .fd-pin{position:static;height:auto;padding:0;display:block}
+  .fd-left{width:auto}
+  .fd-big{display:none}
+  .fd-k,.fd-t{opacity:1}
+  .fd-list li.is-on button::before{display:none}
+}
+
+/* Dec 3 update: chapters 2, 4 and 5 now use the chapter 1 heading style
+   (as on Senso-ji's "本堂・観音堂 / The Main Hall · Kannondo"):
+   Zen Maru Gothic Japanese line above, Zen Maru Gothic English in its own capitalisation. */
+.chapterPage:is([data-chapter="2"],[data-chapter="4"],[data-chapter="5"]) .sectionHeading p{font:400 clamp(16px,1.5vw,20px)/1.4 var(--title);letter-spacing:.04em;margin:0 0 6px}
+.chapterPage:is([data-chapter="2"],[data-chapter="4"],[data-chapter="5"]) .sectionHeading h2{font:400 clamp(22px,2.2vw,32px)/1.2 var(--title);text-transform:none;letter-spacing:normal;margin:0}
+.cp-motif .sectionHeading h2{white-space:normal}
+
+/* 2 — season titles: English only under the large season mark */
+#cp-spring .sectionHeading h2,#cp-summer .sectionHeading h2,#cp-autumn .sectionHeading h2,#cp-winter .sectionHeading h2{margin:0}
+
+/* 5 — the fortune ranks: a quiet scale in black, smaller than the section title.
+   A thin line on the left fades from black to grey, from 大吉 down to 凶. */
+.cp-levels .cp-scale{max-width:440px;position:relative;padding-left:26px}
+.cp-levels .cp-scale::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:linear-gradient(#242623,#c9ccc8)}
+.cp-levels .cp-scale li{display:grid;grid-template-columns:3.2em minmax(0,1fr);align-items:baseline;gap:18px;padding:12px 0;border-bottom:1px solid rgba(36,38,35,.12)}
+.cp-levels .cp-scale li:last-child{border-bottom:0}
+.cp-levels .cp-scale .cp-kanji{width:auto;font:400 clamp(22px,1.9vw,28px)/1.2 var(--title);color:#242623;opacity:1}
+.cp-levels .cp-scale li span:last-child{font:400 16px/1.45 var(--body);color:#3a3f39}
+
+/* the omikuji photograph is trimmed a little more at the bottom */
+.cp-levels-fig img{aspect-ratio:848/1240;object-fit:cover;object-position:50% 0}
+.cp-levels .cp-scale li:nth-child(n) .cp-kanji{opacity:1}
+
+/* Dec 3: like the book page — Zen Maru Gothic Regular throughout, one size for kanji and English */
+.cp-levels .cp-scale li{grid-template-columns:4.2em minmax(0,1fr);gap:14px;padding:11px 0}
+.cp-levels .cp-scale .cp-kanji,
+.cp-levels .cp-scale li span:last-child{font:400 18px/1.5 var(--title);color:#242623}
+
+.fd-list button{font-size:18px;grid-template-columns:4.2em minmax(0,1fr);gap:14px;padding:10px 0;align-items:start}
+.fd-k,.fd-t b,.fd-t span{font:400 18px/1.5 var(--title);color:#242623}
+.fd-list li.is-on button::before{top:calc(10px + .75em)}
+
+/* 5 — two slips beside the fortune ranks: the blank slip behind, the revealed slip in front */
+.cp-levels-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.cp-levels-pair{display:flex;align-items:flex-start;justify-content:center}
+.cp-levels-pair .cp-fig{margin:0}
+.cp-levels-pair .cp-levels-blank{width:48%;margin-top:9vh;margin-right:-9%;position:relative;z-index:0}
+.cp-levels-pair .cp-levels-blank img{width:100%;height:auto}
+.cp-levels-pair .cp-levels-fig{position:relative;z-index:1;width:46%}
+.cp-levels-pair .cp-levels-fig img{width:100%;max-height:none;box-shadow:-14px 0 28px rgba(0,0,0,.12)}
+@media (max-width:900px){.cp-levels-pair{order:-1}}
+
+/* 3 — an intro paragraph with no photo beside it reads like the chapter 1 body text:
+   one centred column under the photograph, about two-thirds of the photograph's width */
+.cp-exp-lead.solo{grid-template-columns:minmax(0,69%);justify-content:center}
+.cp-exp-lead.solo .cp-text{max-width:none;width:100%}
+
+/* One body text across every page: Source Sans Variable, 16px, regular weight, 28px line spacing.
+   (Before this, some openings were Light 300 and some paragraphs had 25px or 27px line spacing.) */
+.placeArticle :is(.si-text,.pa-panel-body,.articleText) > p,
+.chapterPage :is(.si-text,.cp-text,.cp-season-text,.cp-cols,.fuji-flow-copy,.sleeve-opening-copy) > p,
+.chapterStory :is(.si-text) > p{font-family:var(--body);font-size:16px;font-weight:400;line-height:28px;color:#242623}

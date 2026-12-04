@@ -69,6 +69,7 @@
       initialized: false
     }));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const compactLayout = window.matchMedia('(max-width: 900px), (max-width: 1200px) and (hover: none) and (pointer: coarse)');
     let active = false;
     let frame = 0;
     let resizeFrame = 0;
@@ -82,6 +83,14 @@
 
     function measure() {
       if (!isVisible()) return;
+      // Compact screens use ordinary document scrolling and one photographic group.
+      if (compactLayout.matches) {
+        cancelAnimationFrame(frame);
+        frame = 0; pending = 0; lastTime = 0;
+        root.style.removeProperty('--stream-height');
+        rowStates.forEach(state => { state.track.style.transform = 'none'; });
+        return;
+      }
       const availableHeight = Math.max(0, window.innerHeight - root.getBoundingClientRect().top);
       const heightValue = `${availableHeight}px`;
       if (root.style.getPropertyValue('--stream-height') !== heightValue) root.style.setProperty('--stream-height', heightValue);
@@ -110,6 +119,12 @@
       resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; measure(); });
     }
 
+    function onLayoutChange() {
+      // Returning from a scrolled mobile list must restore the full-height desktop stage.
+      if (active && !compactLayout.matches) window.scrollTo(0, 0);
+      scheduleMeasure();
+    }
+
     function move(amount) {
       rowStates.forEach(state => {
         if (!state.period) return;
@@ -120,7 +135,7 @@
 
     function animate(time) {
       frame = 0;
-      if (!isVisible()) { pending = 0; lastTime = 0; return; }
+      if (!isVisible() || compactLayout.matches) { pending = 0; lastTime = 0; return; }
       const elapsed = Math.min(40, lastTime ? time - lastTime : 16.67);
       lastTime = time;
       const step = Math.abs(pending) < .15 ? pending : pending * (1 - Math.exp(-elapsed / 58));
@@ -131,7 +146,7 @@
     }
 
     function advance(amount) {
-      if (!amount || !isVisible()) return;
+      if (!amount || !isVisible() || compactLayout.matches) return;
       if (reducedMotion.matches) {
         cancelAnimationFrame(frame);
         frame = 0;
@@ -145,7 +160,7 @@
     }
 
     function onWheel(event) {
-      if (!isVisible() || event.ctrlKey || event.metaKey) return;
+      if (!isVisible() || compactLayout.matches || event.ctrlKey || event.metaKey) return;
       const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       if (!raw) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? root.clientHeight : 1;
@@ -154,7 +169,7 @@
     }
 
     function onKey(event) {
-      if (!isVisible() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!isVisible() || compactLayout.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
       const direction = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, PageDown: 1, PageUp: -1}[event.key];
       if (!direction) return;
@@ -167,7 +182,7 @@
       if (reducedMotion.matches && pending) {
         cancelAnimationFrame(frame);
         frame = 0;
-        if (isVisible()) move(pending);
+        if (isVisible() && !compactLayout.matches) move(pending);
         pending = 0;
         lastTime = 0;
       }
@@ -184,6 +199,7 @@
           window.addEventListener('resize', scheduleMeasure);
           window.visualViewport?.addEventListener('resize', scheduleMeasure);
           reducedMotion.addEventListener('change', onMotionPreference);
+          compactLayout.addEventListener('change', onLayoutChange);
           resizeObserver?.observe(root);
         }
         measure();
@@ -202,6 +218,7 @@
         window.removeEventListener('resize', scheduleMeasure);
         window.visualViewport?.removeEventListener('resize', scheduleMeasure);
         reducedMotion.removeEventListener('change', onMotionPreference);
+        compactLayout.removeEventListener('change', onLayoutChange);
         resizeObserver?.disconnect();
       }
     };

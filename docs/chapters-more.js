@@ -75,7 +75,7 @@ const moreChapters = {
       { k: 'fireworks', jp: '花火大会', en: 'Under a Summer Sky', banner: 'c3-banner-fireworks', tab: 'Fireworks',
         lead: 'Fireworks festivals, known as hanabi taikai, are a familiar part of summer in Japan. As daylight fades, people gather beside rivers or across the city, some wearing yukata. Conversations soften as the first burst of colour draws everyone’s attention upward.',
         lead2: 'Light opens across the sky, then fades into trails of sparks. Between bursts, darkness returns for a moment. Take time to notice the sounds, the lingering colours, and the pleasure of looking up together.',
-        leadFig: ['c3-fireworks', '夏の夜空', 'A Summer Sky in Bloom', 'sq'],
+        leadFig: ['c3-fireworks-hq.jpg', '夏の夜空', 'A Summer Sky in Bloom', 'sq'],
         parts: [
           { jp: '花火を見上げて', en: 'Waiting for the Next Burst', fig: ['c3-fireworks-couple', '同じ空を見上げる', 'Sharing the Same Sky', 'wide'], fig2: ['c3-fireworks-trails', '光の余韻', 'Trails of Light', 'tall'],
             note: ['Watch a few bursts without your phone.', 'Plan the way home before the first firework.'],

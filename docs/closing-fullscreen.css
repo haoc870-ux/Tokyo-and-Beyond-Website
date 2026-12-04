@@ -24,13 +24,10 @@
 .pa-fs-head .sectionHeading h2{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3),0 2px 26px rgba(0,0,0,.45)}
 
 /* the body text follows directly below the photograph */
-.pa-fs-body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:6%;align-items:start;padding-top:64px}
-.pa-fs-body .articleText{max-width:680px}
-.pa-fs-body .pa-notes{margin-top:0;position:sticky;top:110px}
+.pa-fs-body{padding-top:64px}
+.pa-fs-body .articleText{max-width:760px;margin-inline:auto}
 
 @media (max-width:900px){
-  .pa-fs-body{grid-template-columns:1fr;row-gap:30px}
-  .pa-fs-body .pa-notes{position:static}
   .pa-fs-cap{right:18px;max-width:70vw}
 }
 @media (prefers-reduced-motion:reduce){

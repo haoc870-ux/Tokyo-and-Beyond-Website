@@ -103,13 +103,9 @@
   margin-inline:auto;
 }
 #cp-kimono .cp-street-aside{
-  display:grid;
-  grid-template-columns:minmax(0,.36fr) minmax(0,.64fr);
-  align-items:center;
-  gap:clamp(20px,2vw,32px);
+  width:36%;
   margin-top:32px;
 }
-#cp-kimono .cp-street-aside .cp-note{margin:0}
 @media(max-width:1000px){
   #cp-kimono :is(.cp-part--combination,.cp-part--street){
     grid-template-columns:minmax(0,1fr);
@@ -118,15 +114,13 @@
 }
 @media(max-width:550px){
   #cp-kimono .cp-street-aside{
-    grid-template-columns:minmax(0,1fr);
-    gap:24px;
+    width:50%;
   }
-  #cp-kimono .cp-street-aside > .cp-fig{width:50%}
 }
 
-/* Match the water-fortune opening photograph to the adjacent body copy. */
+/* Give the first water-fortune slip enough height to show every paper edge. */
 .cp-banners a[data-go="cp-fortune"] img{object-position:50% 70%}
-#cp-fortune .cp-exp-lead{align-items:stretch}
+#cp-fortune .cp-exp-lead{align-items:start}
 #cp-fortune .cp-exp-lead > .cp-text > p:last-child{margin-bottom:0}
 #cp-fortune .cp-exp-lead > .cp-fig{
   position:relative;
@@ -136,25 +130,30 @@
   translate:none;
 }
 #cp-fortune .cp-exp-lead > .cp-fig img{
-  position:absolute;
-  top:0;
-  left:0;
+  position:static;
   width:100%;
-  height:calc(100% - 30px);
+  height:auto;
+  aspect-ratio:4/3;
   min-height:0;
   max-height:none;
   object-fit:cover;
   object-position:50% 82%;
 }
 #cp-fortune .cp-exp-lead > .cp-fig figcaption{
-  position:absolute;
-  bottom:0;
+  position:static;
   width:100%;
-  margin-top:0;
+  margin-top:12px;
 }
+#cp-fortune .cp-part{align-items:stretch}
+#cp-fortune .cp-part > .cp-text > p:last-child{margin-bottom:0}
+#cp-fortune .cp-part .cp-figs{position:relative;min-height:0;display:block}
+#cp-fortune .cp-part .cp-tall{position:absolute;inset:0;translate:none}
 #cp-fortune .cp-part .cp-tall img{
   width:100%;
+  height:100%;
   max-height:none;
+  object-fit:cover;
+  object-position:50% 65%;
 }
 @media(max-width:900px){
   #cp-fortune .cp-exp-lead{grid-template-columns:1fr;row-gap:32px}
@@ -166,6 +165,8 @@
   #cp-fortune .cp-exp-lead > .cp-fig figcaption{position:static;margin-top:12px}
   #cp-fortune .cp-part{grid-template-columns:1fr;row-gap:32px}
   #cp-fortune .cp-part .cp-figs{width:min(100%,480px);justify-self:center}
+  #cp-fortune .cp-part .cp-tall{position:static}
+  #cp-fortune .cp-part .cp-tall img{height:auto;aspect-ratio:4/5}
 }
 
 /* 4 — long sleeves */
@@ -177,14 +178,27 @@
 .cp-motif p{margin:0;color:#4b504a}
 .cp-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,100px);align-items:start;background:var(--soft)}
 .cp-pair .cp-pair-1{margin-top:12vh}
-.cp-wish{min-height:70svh;display:flex;flex-direction:column;justify-content:center}
+.cp-wish{min-height:70svh;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,5vw,80px);align-items:center}
+.cp-wish-copy{min-width:0}
 .cp-cols{columns:2;column-gap:clamp(32px,5vw,80px);max-width:960px}
+.cp-wish .cp-cols{columns:1;max-width:680px}
 .cp-note-line{font:700 clamp(22px,2vw,28px)/1.3 var(--notes)!important;color:var(--ac)!important;margin-top:1.2em!important}
-.cp-wish-gallery{display:flex;align-items:flex-end;justify-content:center;gap:clamp(18px,2.8vw,38px);margin:clamp(44px,7vh,76px) 0 0;flex-wrap:wrap}
+.cp-wish-gallery{display:grid;grid-template-columns:minmax(0,.42fr) minmax(0,1fr);align-items:end;gap:clamp(16px,1.8vw,28px);min-width:0;margin:0}
 .cp-wish-gallery img{display:block;width:100%;height:auto}
-.cp-wish-gallery .cp-wg-detail{width:min(30vw,320px)}
-.cp-wish-gallery .cp-wg-side{width:min(18vw,195px)}
-@media (max-width:900px){.cp-wish-gallery .cp-wg-detail{width:min(55vw,320px)}.cp-wish-gallery .cp-wg-side{width:min(32vw,195px)}}
+.cp-wg-main{grid-column:2;min-width:0;margin:0}
+.cp-kimono-loupe{position:relative;cursor:zoom-in;outline-offset:5px}
+.cp-kimono-loupe:focus-visible{outline:2px solid var(--ac)}
+.cp-zoom-hint{position:absolute;z-index:3;right:10px;bottom:10px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#242623;cursor:zoom-in;touch-action:manipulation}
+.cp-zoom-hint svg{width:22px;height:22px}
+.cp-zoom-hint:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.cp-zoom-hint .cp-zoom-close{display:none}
+.cp-zoom-lens{position:absolute;z-index:2;display:block;border-radius:50%;background-color:#fff;background-repeat:no-repeat;box-shadow:0 0 0 2px #fff,0 6px 24px #0005;pointer-events:none;opacity:0;visibility:hidden}
+.cp-kimono-loupe.is-zoomed .cp-zoom-lens{opacity:1;visibility:visible}
+.cp-kimono-loupe.is-zoomed .cp-zoom-hint{cursor:zoom-out}
+.cp-kimono-loupe.is-zoomed .cp-zoom-open{display:none}
+.cp-kimono-loupe.is-zoomed .cp-zoom-close{display:block}
+@media (any-pointer:coarse){.cp-zoom-hint{width:44px;height:44px}}
+@media (max-width:900px){.cp-wish{grid-template-columns:1fr;gap:32px}.cp-wish-gallery{width:min(100%,620px);justify-self:end}}
 
 /* chapter intro with a photo behind it (currently only chapter 5): the photo is there
    from the start, the words only resolve once the reader scrolls through the section */
@@ -294,23 +308,26 @@
 
 .cp-banners img{filter:none}.cp-banners a:hover img{filter:none}
 
-/* ch4 — garment cutouts (visual short, own treatment): background removed,
-   the whole garment shown large and bleeding off top/bottom, one motif card beside it */
-.cp-scene{position:relative;min-height:100svh;overflow:hidden}
+/* Full garments set the length of the reading page at their original scale. */
+.cp-scene{position:relative;min-height:100svh;overflow:visible;padding:11vh 0}
 .cp-scene-bleed{min-height:112svh}
 .cp-scene-soft{background:var(--soft)}
-.cp-gimg{margin:0;pointer-events:none}
-.cp-g1{position:absolute;top:50%;height:124svh;right:clamp(1vw,3.5vw,70px)}
-.cp-g1 img{display:block;height:100%;width:auto;filter:drop-shadow(0 30px 46px rgba(20,14,10,.22))}
-.cp-g2{position:absolute;left:13vw;bottom:0;height:120svh}
-.cp-g2 img{display:block;height:100%;width:auto;filter:drop-shadow(0 24px 38px rgba(10,8,6,.3))}
-.cp-g3{position:absolute;top:50%;left:13vw;height:90svh}
-.cp-g3 img{display:block;height:100%;width:auto;filter:drop-shadow(0 18px 30px rgba(30,20,24,.2))}
+.cp-gimg{margin:0;pointer-events:auto}
+.cp-g1{position:relative;height:124svh;width:max-content;margin-left:auto;margin-right:clamp(1vw,3.5vw,70px)}
+.cp-g1 img{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 30px 46px rgba(20,14,10,.22))}
+.cp-g2{position:relative;margin-left:13vw;height:120svh;width:max-content}
+.cp-g2 img{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 24px 38px rgba(10,8,6,.3))}
+.cp-g3{position:relative;margin-left:13vw;height:90svh;width:max-content}
+.cp-g3 img{display:block;height:100%;width:auto;max-width:none;filter:drop-shadow(0 18px 30px rgba(30,20,24,.2))}
 .cp-cards{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:34px;width:250px}
 .cp-cards.side-l{left:13vw}
 .cp-cards.side-r{right:9vw}
-.cp-cards.cp-cards-top{top:16vh;transform:none}
-@media (max-width:900px){.cp-scene,.cp-scene-bleed{min-height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;padding:9vh 8vw}.cp-gimg{position:static!important;height:auto!important;width:min(78vw,420px)!important;bottom:auto!important;margin:0 auto!important;transform:none!important}.cp-cards{position:static;transform:none;width:min(100%,360px)}.cp-cards.cp-cards-top{top:auto}}
+.cp-cards.cp-cards-top{top:40vh;transform:none}
+.cp-scene .cp-motif{translate:0 var(--motif-y,0px)}
+.cpReady .cp-scene .cp-motif:not(.in){transform:translateY(48px)}
+@media (prefers-reduced-motion:reduce){.cpReady .cp-scene .cp-motif.cp-r,.cp-scene .cp-motif{opacity:1;transform:none;translate:none;transition:none}}
+@media (max-width:900px){.cp-scene,.cp-scene-bleed{min-height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;padding:9vh 8vw}.cp-gimg{position:relative!important;height:auto!important;width:min(78vw,420px)!important;bottom:auto!important;margin:0 auto!important;transform:none!important}.cp-scene .cp-cards{position:relative;inset:auto;transform:none;width:min(100%,360px)}}
+@media (max-width:900px){.cp-gimg img{width:100%;height:auto}}
 
 /* Chapter 2: pinned opening, moving photographic columns, stationary title. */
 .fuji-flow {
@@ -440,28 +457,30 @@
   background:#fff;
 }
 .sleeve-opening.sleeve-ready:not(.sleeve-static) {
-  height:calc(100svh - var(--sleeve-header) + var(--sleeve-travel));
+  height:calc(var(--sleeve-pin-height) + var(--sleeve-travel));
 }
 .articleMode:has(.sleeve-opening.is-active) .masthead { position:sticky;top:0;background:#fff; }
 .sleeve-opening .sleeve-opening-pin {
   position:sticky;
   top:var(--sleeve-header);
-  height:calc(100svh - var(--sleeve-header));
+  height:var(--sleeve-pin-height,calc(100svh - var(--sleeve-header)));
   min-height:0;
   padding:0 13.5vw 68px;
   grid-template-columns:minmax(0,1fr) auto;
   grid-template-rows:minmax(0,1fr);
   column-gap:4vw;
 }
-.sleeve-opening-window { position:relative;min-width:0;min-height:0;height:100%;overflow:clip; }
-/* Let the photograph slide out to the screen's left edge; still clip it top and bottom. */
-.sleeve-opening.sleeve-ready:not(.sleeve-static) .sleeve-opening-window { overflow:visible;clip-path:inset(0 0 0 -100vw); }
+.sleeve-opening-window { position:relative;min-width:0;min-height:0;height:100%;overflow:visible; }
+/* The taller pane includes the whole garment; only its horizontal boundary masks the slide. */
+.sleeve-opening.sleeve-ready:not(.sleeve-static) .sleeve-opening-window { clip-path:inset(-100vh 0 -100vh -100vw); }
 .sleeve-opening.sleeve-ready:not(.sleeve-static) .sleeve-opening-pin { overflow:clip; }
 .sleeve-opening-photo { position:absolute;left:0;top:50%;width:100%;margin:0;transform:translateY(-50%); }
+.sleeve-opening.sleeve-ready:not(.sleeve-static) .sleeve-opening-photo { top:calc(50% - var(--sleeve-overflow,0px)/2); }
 .sleeve-opening-photo img { display:block;width:100%;height:auto;max-width:none;object-fit:contain; }
-.sleeve-opening-copy { position:absolute;left:0;top:50%;transform:translate(110%, -50%); }
+.sleeve-opening-copy { position:absolute;left:0;top:calc(50% - var(--sleeve-overflow,0px)/2);transform:translate(110%, -50%); }
 .sleeve-opening-copy p { margin:0;font:300 clamp(16px,1.15vw,18px)/1.7 var(--body);color:#242623; }
 .sleeve-opening .si-title { display:block; }
+.sleeve-opening.sleeve-ready:not(.sleeve-static) .si-title { translate:0 calc(var(--sleeve-overflow,0px)/-2); }
 .sleeve-opening .si-jp { margin:0; }
 .sleeve-opening.sleeve-static .sleeve-opening-pin,
 .sleeve-opening:not(.sleeve-ready) .sleeve-opening-pin {
@@ -473,7 +492,7 @@
 .sleeve-opening:not(.sleeve-ready) .sleeve-opening-photo,
 .sleeve-opening:not(.sleeve-ready) .sleeve-opening-copy { position:static;transform:none;width:100%; }
 .sleeve-static .sleeve-opening-photo img,
-.sleeve-opening:not(.sleeve-ready) .sleeve-opening-photo img { max-height:66svh;object-fit:contain; }
+.sleeve-opening:not(.sleeve-ready) .sleeve-opening-photo img { max-height:none;object-fit:contain; }
 @media(max-height:780px) { .sleeve-opening { --sleeve-header:68px; } }
 
 /* Chapter 5 opening: the page holds still while the photograph fades in over the introduction,

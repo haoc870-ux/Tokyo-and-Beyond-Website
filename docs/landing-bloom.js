@@ -28,6 +28,7 @@ window.bindStickerLanding = function bindStickerLanding(landing, onEnter) {
     ['land-fuji-bg',           0.511, 3.125, [0.012, 0.249, 0.976, 0.624],  65.7,  90.4,  2.3,   64.5,  93.6,  2.4,    77.9,  133.7,  16.4,  5]
   ];
 
+  const compactLayout = matchMedia('(max-width: 900px), (max-width: 1200px) and (hover: none) and (pointer: coarse)');
   const pile = document.createElement('div');
   pile.className = 'lb-pile';
 
@@ -72,14 +73,16 @@ window.bindStickerLanding = function bindStickerLanding(landing, onEnter) {
   /* 贴纸尺寸单位：随视口面积缩放，保证不同屏幕比例下都能铺满 */
   function sizeUnit() {
     const w = pile.clientWidth || innerWidth, h = pile.clientHeight || innerHeight;
-    pile.style.setProperty('--u', Math.sqrt(w * h).toFixed(1) + 'px');
+    const unit = compactLayout.matches ? Math.min(Math.sqrt(w * h), w * 1.65, h * .95) : Math.sqrt(w * h);
+    pile.style.setProperty('--u', unit.toFixed(1) + 'px');
+    hint.textContent = compactLayout.matches ? 'Tap the title to explore' : 'Scroll to open';
   }
   sizeUnit();
 
 
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const reduce = () => motionPreference.matches;
-  let progress = reduce() ? 1 : 0;
+  let progress = reduce() || compactLayout.matches ? 1 : 0;
   let active = false, pending = false, raf = 0, exitTimer = 0, touchY = null;
 
   function apply() {
@@ -93,6 +96,11 @@ window.bindStickerLanding = function bindStickerLanding(landing, onEnter) {
     progress = reduce() ? 1 : Math.min(1, Math.max(0, progress + delta / 640));
     if (!raf) raf = requestAnimationFrame(apply);
   }
+  function layoutChanged() {
+    sizeUnit();
+    if (compactLayout.matches) progress = 1;
+    apply();
+  }
   function motionChanged() {
     if (!active || !reduce()) return;
     progress = 1;
@@ -102,29 +110,31 @@ window.bindStickerLanding = function bindStickerLanding(landing, onEnter) {
     } else apply();
   }
   function wheel(e) {
-    if (!active || e.ctrlKey || e.metaKey) return;
+    if (!active || compactLayout.matches || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     if (pending) return;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
     nudge(e.deltaY * unit);
   }
   function keydown(e) {
-    if (!active || pending || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!active || compactLayout.matches || pending || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target.closest('button,a') && ['Enter',' '].includes(e.key)) return;
     const delta = {'ArrowDown':120,'PageDown':640,' ':640,'ArrowUp':-120,'PageUp':-640}[e.key];
     if (delta === undefined) return;
     e.preventDefault(); nudge(delta);
   }
-  function touchstart(e) { touchY = active && !pending ? e.touches[0].clientY : null; }
+  function touchstart(e) { touchY = active && !compactLayout.matches && !pending && e.touches.length === 1 ? e.touches[0].clientY : null; }
+  function touchend() { touchY = null; }
   function touchmove(e) {
-    if (touchY === null || !active || pending) return;
+    if (e.touches.length !== 1) { touchY = null; return; }
+    if (touchY === null || !active || compactLayout.matches || pending) return;
     e.preventDefault();
     const y = e.touches[0].clientY;
     nudge((touchY - y) * 2.2); touchY = y;
   }
   function open() {
     if (!active || pending || progress < .999) return;
-    if (reduce()) { onEnter(); return; }
+    if (reduce() || compactLayout.matches) { onEnter(); return; }
     pending = true;
     title.tabIndex = -1;
     title.blur();
@@ -135,25 +145,31 @@ window.bindStickerLanding = function bindStickerLanding(landing, onEnter) {
   function activate() {
     if (active) return;
     active = true;
-    if (reduce()) progress = 1;
+    if (reduce() || compactLayout.matches) progress = 1;
     sizeUnit(); apply();
     motionPreference.addEventListener('change', motionChanged);
+    compactLayout.addEventListener('change', layoutChanged);
     addEventListener('resize', sizeUnit);
     addEventListener('wheel', wheel, {passive:false});
     addEventListener('keydown', keydown);
     addEventListener('touchstart', touchstart, {passive:true});
     addEventListener('touchmove', touchmove, {passive:false});
+    addEventListener('touchend', touchend, {passive:true});
+    addEventListener('touchcancel', touchend, {passive:true});
   }
   function deactivate() {
     active = false; pending = false; touchY = null;
     clearTimeout(exitTimer); exitTimer = 0;
     cancelAnimationFrame(raf); raf = 0;
     motionPreference.removeEventListener('change', motionChanged);
+    compactLayout.removeEventListener('change', layoutChanged);
     removeEventListener('resize', sizeUnit);
     removeEventListener('wheel', wheel);
     removeEventListener('keydown', keydown);
     removeEventListener('touchstart', touchstart);
     removeEventListener('touchmove', touchmove);
+    removeEventListener('touchend', touchend);
+    removeEventListener('touchcancel', touchend);
     pile.classList.remove('moving', 'departing');
     landing.style.setProperty('--exit', '0');
     title.tabIndex = -1;

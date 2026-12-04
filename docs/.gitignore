@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+.openai/
+.env
+.env.*
+node_modules/
+*.zip
+*.tar.gz

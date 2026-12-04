@@ -51,7 +51,6 @@ function paLoop(el, fn) {
   paCleanups.push(() => { io.disconnect(); cancelAnimationFrame(raf); visible = false; });
 }
 
-const paSplitNotes = str => str.replace(/^-\s*/, '').split(/\s+-\s+|(?<=[.!?])\s+/).filter(Boolean);
 /* A very short opening sentence belongs to the paragraph that follows it. */
 const paJoinShort = list => {
   const out = [];
@@ -64,11 +63,6 @@ const paFig = (src, caption, cls = '') =>
   `<figure class="editorialImage ${cls}"><img src="${articleImagePath(src)}" alt="${paEsc(caption)}" loading="lazy" decoding="async"><figcaption>${caption}</figcaption></figure>`;
 const paParas = list => list.map(t => `<p>${t}</p>`).join('');
 const paHeading = (jp, title) => `<div class="sectionHeading"><p lang="ja">${jp}</p><h2>${title}</h2></div>`;
-
-function paNotesHTML(n, overlay) {
-  const items = paSplitNotes(fullPlaces[n].notes);
-  return `<aside class="pa-notes ${overlay ? 'pa-notes-over' : ''} ${n === 0 ? 'pa-notes-dash' : ''}"><h3>Visit notes</h3><ul>${items.map((t, i) => `<li style="--i:${i}">${paEsc(t)}</li>`).join('')}</ul></aside>`;
-}
 
 /* What the panel shows for one stop: the book's own paragraphs. */
 function paStopCopyHTML(n, i) {
@@ -182,7 +176,6 @@ function paClosing(n) {
     </div>
     <div class="pa-fs-body reveal">
       <div class="articleText">${end}</div>
-      ${paNotesHTML(n)}
     </div>
   </section>`;
 }
@@ -215,9 +208,18 @@ function paBindCard(article) {
   const front = card.querySelector('.pa-card-front'), back = card.querySelector('.pa-card-back');
   const words = [...back.querySelectorAll('.pa-w')];
   const pin = sec.querySelector('.pa-open-pin');
+  const compact = window.matchMedia('(max-width: 900px), (max-width: 1200px) and (hover: none) and (pointer: coarse)');
   let queued = false, shown = -1;
   const update = () => {
     queued = false;
+    if (compact.matches) {
+      shown = -1;
+      card.style.setProperty('--flip', '0');
+      card.classList.remove('is-flipped');
+      words.forEach(w => w.style.setProperty('--o', '1'));
+      front.inert = back.inert = false;
+      return;
+    }
     const span = sec.offsetHeight - sec.querySelector('.pa-open-pin').offsetHeight;
     const p = span > 0 ? paClamp(-sec.getBoundingClientRect().top / span) : 0;
     const t = paClamp((p - .04) / .38), f = t * t * (3 - 2 * t);
@@ -230,6 +232,7 @@ function paBindCard(article) {
   };
   paOn(window, 'scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
   paOn(window, 'resize', update);
+  paOn(compact, 'change', update);
   update();
 }
 
@@ -290,7 +293,9 @@ function bindPlace(article) {
 
 function storyTop(i) {
   const el = document.querySelector(i < 0 ? '#ps-intro' : '#ps-' + i);
-  return el ? scrollY + el.getBoundingClientRect().top - (i < 0 ? 0 : 0) : 0;
+  const compact = window.matchMedia('(max-width: 900px), (max-width: 1200px) and (hover: none) and (pointer: coarse)').matches;
+  const offset = compact && i >= 0 ? (document.querySelector('.pc-nav')?.offsetHeight || 0) + 12 : 0;
+  return el ? Math.max(0, scrollY + el.getBoundingClientRect().top - offset) : 0;
 }
 let storySettling = false, storyMark = null, storyEpoch = 0;
 function storyGo(i, smooth) {
@@ -312,6 +317,8 @@ function bindChapterArticle() {
   articleRevealObserver?.disconnect();
   const root = document.querySelector('.chapterStory');
   if (!root) return;
+  const chapterNav = root.querySelector('.pc-nav');
+  if (chapterNav) root.prepend(chapterNav);
   storySettling = true;
   if ('IntersectionObserver' in window) {
     root.classList.add('motionReady');
@@ -363,6 +370,7 @@ function paBindWalk(article) {
   const layers = [...sec.querySelectorAll('.pa-layer')], copies = [...sec.querySelectorAll('.pa-copy')];
   const buttons = [...sec.querySelectorAll('.pa-walk-nav button')], hint = sec.querySelector('.pa-hint');
   const N = layers.length;
+  const compact = window.matchMedia('(max-width: 900px), (max-width: 1200px) and (hover: none) and (pointer: coarse)');
   let active = -1;
   /* Meiji Jingu and Fuji: a dotted route runs through the four pictures with a marker that follows your scroll */
   const wrap = sec.querySelector('.pa-layers'), under = sec.querySelector('.pa-wk-under'), over = sec.querySelector('.pa-wk-over');
@@ -374,7 +382,7 @@ function paBindWalk(article) {
   setEdge(); requestAnimationFrame(setEdge);
   paOn(window, 'resize', setEdge);
   const layoutRoute = () => {
-    if (!routePath) return;
+    if (!routePath || compact.matches) return;
     if (staged) {
       rLen = routePath.getTotalLength();
       const st = placeStages[article.dataset.destination];
@@ -424,18 +432,12 @@ function paBindWalk(article) {
   const scrollable = () => sec.offsetHeight - innerHeight;
   function goTo(i) {
     i = paClamp(i, 0, N - 1);
+    if (compact.matches) { copies[i]?.scrollIntoView({ block: 'start', behavior: paReduce() ? 'auto' : 'smooth' }); return; }
     if (sec.classList.contains('pa-static')) { setActive(i); return; }
     const top = scrollY + sec.getBoundingClientRect().top;
     window.scrollTo({ top: top + (i / (N - 1)) * scrollable() * .92 + (i ? 2 : 0), behavior: paReduce() ? 'auto' : 'smooth' });
   }
   buttons.forEach((b, i) => b.addEventListener('click', () => goTo(i)));
-
-  if (paReduce()) {
-    sec.classList.add('pa-static');
-    layers.forEach(l => { l.style.transform = ''; l.style.opacity = ''; });
-    setActive(0);
-    return;
-  }
 
   /* Each gate holds still for a while, then you pass through it. */
   const dwell = x => { const k = Math.floor(x), f = x - k; return k + (f < .22 ? 0 : f > .78 ? 1 : paEase((f - .22) / .56)); };
@@ -443,6 +445,20 @@ function paBindWalk(article) {
   function update() {
     queued = false;
     if (!paAlive(sec)) return;
+    const isStatic = compact.matches || paReduce();
+    sec.classList.toggle('pa-static', isStatic);
+    if (isStatic) {
+      layers.forEach(l => { l.style.transform = ''; l.style.opacity = ''; });
+      pin.style.setProperty('--hin', '1');
+      pin.style.setProperty('--tin', '1');
+      hint.classList.add('gone');
+      if (compact.matches) {
+        active = -1;
+        copies.forEach(el => { el.classList.add('on'); el.inert = false; });
+        layers.forEach(el => el.classList.add('is-on'));
+      } else if (active < 0) setActive(0);
+      return;
+    }
     const r = sec.getBoundingClientRect();
     const raw = paClamp(-r.top / (scrollable() * .92 || 1));
     const p = dwell(raw * (N - 1));
@@ -459,6 +475,7 @@ function paBindWalk(article) {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   paOn(window, 'scroll', queue, { passive: true });
   paOn(window, 'resize', queue);
+  paOn(compact, 'change', queue);
   update();
 }
 
@@ -757,7 +774,7 @@ function paBindNotebook(article) {
    (transform only), so there is no hand-over at the end. */
 function storyDeal(root) {
   const tabs = [...root.querySelectorAll('.pc-tab')], zone = root.querySelector('.si-text');
-  if (paReduce() || tabs.length < 4 || !zone || !('animate' in Element.prototype)) return;
+  if (window.matchMedia('(max-width: 900px), (max-width: 1200px) and (hover: none) and (pointer: coarse)').matches || paReduce() || tabs.length < 4 || !zone || !('animate' in Element.prototype)) return;
   const z = zone.getBoundingClientRect();
   const cx = z.left + z.width / 2, cy = z.top + z.height / 2, S = Math.min(1.35, (innerHeight - 220) / 430);
   const rot = [-4, 3.5, 3, -3.5], ox = [-1, 1, -1, 1], oy = [-1, -1, 1, 1];

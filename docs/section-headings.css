@@ -5,16 +5,6 @@
 .cp-season-text .sectionHeading{margin:0 0 .9em}
 .cp-season-text .sectionHeading h2{text-wrap:balance}
 
-/* 4 — motif cards: heading first, then the detail photograph and its meaning */
-.cp-cards{width:clamp(280px,25vw,360px)}
-.cp-motif .sectionHeading{margin:0 0 14px}
-.cp-motif .sectionHeading h2{white-space:nowrap}
-.cp-motif img{aspect-ratio:3/2!important;object-fit:cover}
-.cp-motif > p{margin:10px 0 0}
-/* bamboo and plum share one column, so their photographs are a little shorter */
-#cp-bamboo .cp-cards{gap:22px}
-#cp-bamboo .cp-motif img{aspect-ratio:2/1!important}
-
 /* 5 — Reading the Details: scroll turns from one meaning to the next */
 .fd{padding:0;height:calc(100svh + (var(--n) - 1) * 62svh + 30svh)}
 .fd-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;align-items:center;padding:0 0 0 13.5vw;box-sizing:border-box}
@@ -60,7 +50,6 @@
    Zen Maru Gothic Japanese line above, Zen Maru Gothic English in its own capitalisation. */
 .chapterPage:is([data-chapter="2"],[data-chapter="4"],[data-chapter="5"]) .sectionHeading p{font:400 clamp(16px,1.5vw,20px)/1.4 var(--title);letter-spacing:.04em;margin:0 0 6px}
 .chapterPage:is([data-chapter="2"],[data-chapter="4"],[data-chapter="5"]) .sectionHeading h2{font:400 clamp(22px,2.2vw,32px)/1.2 var(--title);text-transform:none;letter-spacing:normal;margin:0}
-.cp-motif .sectionHeading h2{white-space:normal}
 
 /* 2 — season titles: English only under the large season mark */
 #cp-spring .sectionHeading h2,#cp-summer .sectionHeading h2,#cp-autumn .sectionHeading h2,#cp-winter .sectionHeading h2{margin:0}
@@ -87,15 +76,18 @@
 .fd-k,.fd-t b,.fd-t span{font:400 18px/1.5 var(--title);color:#242623}
 .fd-list li.is-on button::before{top:calc(10px + .75em)}
 
-/* 5 — two slips beside the fortune ranks: the blank slip behind, the revealed slip in front */
+/* 5 — equal photograph frames with a clear gap, aligned on the same row. */
 .cp-levels-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
-.cp-levels-pair{display:flex;align-items:flex-start;justify-content:center}
-.cp-levels-pair .cp-fig{margin:0}
-.cp-levels-pair .cp-levels-blank{width:48%;margin-top:9vh;margin-right:-9%;position:relative;z-index:0}
-.cp-levels-pair .cp-levels-blank img{width:100%;height:auto}
-.cp-levels-pair .cp-levels-fig{position:relative;z-index:1;width:46%}
-.cp-levels-pair .cp-levels-fig img{width:100%;max-height:none;box-shadow:-14px 0 28px rgba(0,0,0,.12)}
-@media (max-width:900px){.cp-levels-pair{order:-1}}
+.cp-levels-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(18px,2.4vw,36px)}
+.cp-levels-pair .cp-fig{min-width:0;width:100%;margin:0;align-self:start}
+.cp-levels-pair .cp-fig img{width:100%;height:auto;max-height:none;aspect-ratio:848/1240;object-fit:cover;object-position:50% 0;box-shadow:none}
+.cp-levels-pair .cp-levels-blank img{object-position:100% 50%}
+@media (max-width:900px){
+  .cp-levels-grid{grid-template-columns:1fr}
+  .cp-levels-pair{order:-1}
+  .cp-levels-pair .cp-levels-fig{order:0}
+  .cp-cards{width:min(100%,360px)}
+}
 
 /* 3 — an intro paragraph with no photo beside it reads like the chapter 1 body text:
    one centred column under the photograph, about two-thirds of the photograph's width */

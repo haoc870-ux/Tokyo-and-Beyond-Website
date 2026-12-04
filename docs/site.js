@@ -17,8 +17,14 @@ const wallGroupBounds = [[100,65,450,420],[600,85,415,385],[1070,60,450,390],[28
 contentsView.innerHTML = contentsWallHTML();
 homeView.innerHTML = renderChapterStream();
 const chapterStream = bindChapterStream(homeView);
+const compactHomeLayout = matchMedia('(max-width: 900px), (max-width: 1200px) and (hover: none) and (pointer: coarse)');
 
 function fitContents(){
+  // Mobile Photo Wall groups flow down the page instead of shrinking the entire board.
+  if(compactHomeLayout.matches) {
+    ['--contents-scale','--contents-x','--contents-y'].forEach(name=>contentsView.style.removeProperty(name));
+    return;
+  }
   const {width:w,height:h}=contentsView.getBoundingClientRect();
   if(!w||!h) return;
   let scale,x,y;
@@ -78,10 +84,15 @@ function updateContentsFocus(index) {
   }
   fitContents();
 }
-new ResizeObserver(fitContents).observe(contentsView);
+if(typeof ResizeObserver === 'function') new ResizeObserver(fitContents).observe(contentsView);
+else addEventListener('resize',fitContents);
+compactHomeLayout.addEventListener('change',()=>{
+  if(!contentsView.hidden&&!compactHomeLayout.matches) window.scrollTo(0,0);
+  wallSpotlight(null);fitContents();
+});
 function wallSpotlight(chapter) {
   const wall=contentsView.querySelector('.contents-board');
-  const highlight=focusedContents<0&&chapter!==null;
+  const highlight=!compactHomeLayout.matches&&focusedContents<0&&chapter!==null;
   wall?.classList.toggle('has-highlight',highlight);
   wall?.querySelectorAll('[data-chapter]').forEach(group=>group.classList.toggle('highlighted',highlight&&group.dataset.chapter===chapter));
 }

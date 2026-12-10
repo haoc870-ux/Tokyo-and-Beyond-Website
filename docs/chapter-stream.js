@@ -53,7 +53,8 @@
       const chapter = bookChapters[index];
       const group = groupHTML(images);
       return `<a class="chapter-stream-row chapter-stream-row-${index + 1}" href="${index === 0 ? '#place-intro' : '#read-' + (index + 1)}" aria-label="${escape(chapter.jp + ' · ' + chapter.title)}"><span class="chapter-stream-window" aria-hidden="true"><span class="chapter-stream-track">${group}${group}</span></span><span class="chapter-stream-title" aria-hidden="true"><span class="chapter-stream-jp" lang="ja">${escape(chapter.jp)}</span><span class="chapter-stream-en">${escape(chapter.title)}</span></span></a>`;
-    }).join('')}</div>`;
+    }).join('')}</div>
+    <p class="stream-credits"><a href="#credits">Credits &amp; Sources <span aria-hidden="true">→</span></a></p>`;
   };
 
   window.bindChapterStream = function bindChapterStream(root) {

@@ -1,0 +1,40 @@
+/* Credits & Sources — quiet editorial page in the site's type system */
+.credits-view{background:#fff;color:#242623}
+.credits-page{max-width:1040px;margin:0 auto;padding:clamp(56px,10vh,110px) 8vw 120px}
+.cr-head{margin-bottom:clamp(48px,8vh,84px)}
+.cr-jp{margin:0 0 14px;font:400 clamp(18px,1.6vw,24px)/1.4 var(--title);letter-spacing:.12em;color:#1f211f}
+.cr-head h1{margin:0;font:300 clamp(44px,5.4vw,80px)/1 var(--body);letter-spacing:-.02em;color:#242623}
+.cr-row{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);column-gap:clamp(24px,5vw,72px);padding:28px 0;border-top:1px solid #e4e1d8}
+.cr-label{margin:4px 0 0;font:400 12px/1.6 var(--title);letter-spacing:.1em;text-transform:uppercase;color:#a74937}
+.cr-body{font:400 17px/1.75 var(--body);max-width:62ch}
+.cr-body p{margin:0 0 .8em}
+.cr-body p:last-child{margin-bottom:0}
+.cr-name{font-size:22px!important;font-weight:400;line-height:1.4!important}
+.cr-name span{font-family:var(--title);font-size:.85em;letter-spacing:.1em;margin-left:.5em}
+.cr-type{list-style:none;margin:0;padding:0;font-size:22px;line-height:1.7}
+.cr-source+.cr-source{margin-top:22px}
+.cr-source h3{margin:0 0 4px;font:600 17px/1.5 var(--body)}
+.cr-source h3 span{font:400 .9em var(--title);letter-spacing:.06em}
+.cr-source ul{list-style:none;margin:0;padding:0}
+.cr-source a{text-decoration:underline;text-decoration-color:#cfc9bb;text-underline-offset:4px;text-decoration-thickness:1px;transition:color .25s,text-decoration-color .25s}
+.cr-source a:hover,.cr-source a:focus-visible{color:#a74937;text-decoration-color:currentColor}
+.cr-arrow{display:inline-block;margin-left:.35em;font-size:.8em;transition:transform .25s}
+.cr-source a:hover .cr-arrow{transform:translate(2px,-2px)}
+.cr-copy{margin-top:1.2em!important;font-size:15px;color:#5d6058}
+@media (max-width:700px){
+  .credits-page{padding:44px var(--reading-gutter,20px) 80px}
+  .cr-row{grid-template-columns:1fr;row-gap:10px;padding:22px 0}
+  .cr-body{font-size:16px}
+}
+
+/* quiet entry points: under the chapter list, and the last note of chapter 5 */
+#home-view{--stream-foot:34px}
+#home-view .chapter-stream{height:calc(var(--stream-height,calc(100dvh - 86px)) - var(--stream-foot))}
+.stream-credits{height:var(--stream-foot);margin:0;padding:0 clamp(16px,1.6vw,24px);display:flex;align-items:flex-start;justify-content:flex-end;box-sizing:border-box}
+.stream-credits a{font:400 11px/1 var(--title);letter-spacing:.08em;text-transform:uppercase;color:#6b6e66;text-decoration:none;padding:4px 0;transition:color .25s}
+.stream-credits a:hover,.stream-credits a:focus-visible{color:#a74937}
+@media (max-width:900px),(max-width:1200px) and (hover:none) and (pointer:coarse){
+  #home-view{--stream-foot:0px}
+  #home-view .chapter-stream{height:auto}
+  .stream-credits{height:auto;justify-content:center;padding:28px 16px 40px}
+}

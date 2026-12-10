@@ -549,7 +549,7 @@ function renderChapterPage(n) {
     ${n === 2 ? cpFujiIntro(c) : n === 4 ? cpSleevesIntro(c) : cpIntro(c)}
     ${body}
     <nav class="cp-nav" aria-label="In this chapter">${n === 2 || n === 3 || n === 4 ? '' : `<a href="#cp-intro" data-go="cp-intro" class="is-active"><i></i><span lang="ja">${c.jp}</span></a>`}${items.map(([k, jp, en]) => `<a href="#cp-${k}" data-go="cp-${k}"><i></i><span lang="ja">${jp}</span><em>${en}</em></a>`).join('')}</nav>
-    <nav class="edgeNotes" aria-label="Article navigation"><a class="edgeNote previous" href="${previousChapter}"><span>←</span> Previous<br>chapter</a>${n < 5 ? `<a class="edgeNote next" href="#read-${n + 1}">Next chapter<span>→</span></a>` : ''}</nav>
+    <nav class="edgeNotes" aria-label="Article navigation"><a class="edgeNote previous" href="${previousChapter}"><span>←</span> Previous<br>chapter</a>${n < 5 ? `<a class="edgeNote next" href="#read-${n + 1}">Next chapter<span>→</span></a>` : `<a class="edgeNote next" href="#credits">Credits &amp;<br>Sources<span>→</span></a>`}</nav>
   </div>`;
 }
 

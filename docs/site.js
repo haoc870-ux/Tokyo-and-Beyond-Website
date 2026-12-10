@@ -12,6 +12,7 @@ const articleView = document.querySelector('#article-view');
 const contentsView = document.querySelector('#contents-view');
 const contentsButton = document.querySelector('#contents-toggle');
 const homeLink = document.querySelector('#contents-return');
+const creditsView = document.querySelector('#credits-view');
 let focusedContents = -1, articleReturnHash = '#chapters', pendingArticleReturnHash = null;
 const wallGroupBounds = [[100,65,450,420],[600,85,415,385],[1070,60,450,390],[280,470,400,375],[870,460,415,410]];
 contentsView.innerHTML = contentsWallHTML();
@@ -141,7 +142,8 @@ function route() {
   const isArticle = !!readMatch || isStory;
   const isContents = !!focusMatch || ['#contents','#wall','#index'].includes(hash);
   const isChapters = hash === '#chapters';
-  const isHome = !isArticle && !isContents && !isChapters;
+  const isCredits = hash === '#credits';
+  const isHome = !isArticle && !isContents && !isChapters && !isCredits;
   const wasStory = !articleView.hidden && !!articleView.querySelector('.chapterStory:not(.chapterPage)');
   const reuseStory = wasStory && isStory;
   const keyboardChapterEntry = document.activeElement?.matches('.contents-paper-label:focus-visible');
@@ -160,10 +162,13 @@ function route() {
   homeView.hidden = !isChapters;
   articleView.hidden = !isArticle;
   contentsView.hidden = !isContents;
+  creditsView.hidden = !isCredits;
+  if (isCredits && !creditsView.firstChild) creditsView.innerHTML = renderCredits();
   document.body.classList.toggle('homeMode', isChapters);
   document.body.classList.toggle('landingMode', isHome);
   document.body.classList.toggle('articleMode', isArticle);
   document.body.classList.toggle('contentsMode', isContents);
+  document.body.classList.toggle('creditsMode', isCredits);
   homeLink.hidden = isHome;
   wallSpotlight(null);
 
@@ -181,6 +186,8 @@ function route() {
     updateContentsFocus(focusMatch ? +focusMatch[1] - 1 : -1);
     if (focusMatch && keyboardChapterEntry) contentsView.querySelector('.contents-read')?.focus({preventScroll:true});
     document.title = (focusedContents >= 0 ? bookChapters[focusedContents].title : 'Contents') + ' · Tokyo & Beyond';
+  } else if (isCredits) {
+    document.title = 'Credits & Sources · Tokyo & Beyond';
   } else {
     articleReturnHash = '#chapters';
     document.title = 'Tokyo & Beyond';
